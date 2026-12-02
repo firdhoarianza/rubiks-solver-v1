@@ -431,7 +431,7 @@ function main(): void {
     const text = readFileSync(join(input, id, 'cube.txt'), 'utf8').trim();
     const cube = fromFacelets(text);
     if (cube === null) throw new Error(`${id}: invalid cube`);
-    let result = solveCube(cube, 22, 12000000);
+    let result = solveCube(cube, 22, 22000000);
     if (result.moves === null) result = solveCube(cube, 22, 40000000);
     const out = (result.moves ?? []).map(moveName).join(' ') + '\n';
     mkdirSync(join(output, id), { recursive: true });
