@@ -5,11 +5,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const U = 0, R = 1, F = 2, D = 3, L = 4, B = 5;
 const FACES = 'URFDLB';
-const CLOCK = [0, 1, 2];
-const HALF = [1];
-const CW = [0], CCW = [2];
 
 const CORNER_FACELET = [
   [8, 9, 20], [6, 18, 38], [0, 36, 47], [2, 45, 11],
@@ -125,20 +121,6 @@ function fromFacelets(s: string): Cubie | null {
     seenE.add(found); c.ep[i] = found; c.eo[i] = ori;
   }
   return c;
-}
-
-function toFacelets(c: Cubie): string {
-  const out = new Array<string>(54);
-  for (let f = 0; f < 6; f++) out[9 * f + 4] = FACES[f];
-  for (let i = 0; i < 8; i++) for (let n = 0; n < 3; n++) out[CORNER_FACELET[i][(n + c.co[i]) % 3]] = CORNER_NAMES[c.cp[i]][n];
-  for (let i = 0; i < 12; i++) for (let n = 0; n < 2; n++) out[EDGE_FACELET[i][(n + c.eo[i]) & 1]] = EDGE_NAMES[c.ep[i]][n];
-  return out.join('');
-}
-
-function solved(c: Cubie): boolean {
-  for (let i = 0; i < 8; i++) if (c.cp[i] !== i || c.co[i] !== 0) return false;
-  for (let i = 0; i < 12; i++) if (c.ep[i] !== i || c.eo[i] !== 0) return false;
-  return true;
 }
 
 const choose = (n: number, k: number): number => {
@@ -431,7 +413,7 @@ function main(): void {
     const text = readFileSync(join(input, id, 'cube.txt'), 'utf8').trim();
     const cube = fromFacelets(text);
     if (cube === null) throw new Error(`${id}: invalid cube`);
-    let result = solveCube(cube, 22, 22000000);
+    let result = solveCube(cube, 22, 12000000);
     if (result.moves === null) result = solveCube(cube, 22, 40000000);
     const out = (result.moves ?? []).map(moveName).join(' ') + '\n';
     mkdirSync(join(output, id), { recursive: true });
